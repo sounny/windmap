@@ -48,6 +48,10 @@ let playbackSpeed = 800; // ms per frame
 const speedMultipliers = [1, 2, 4];
 let speedIndex = 0;
 
+const MIN_MAP_ZOOM = 2;
+const MAX_MAP_ZOOM = 6; // Global/synoptic scale cap aligned with the 2.5° GFS grid
+const SEARCH_FLY_ZOOM = 5;
+
 const WIND_COLOR_BUCKETS = ['#10b981', '#38bdf8', '#facc15', '#fb923c', '#ef4444', '#c084fc'];
 const UNIT_LABELS = {
   knots: 'kts',
@@ -530,8 +534,8 @@ function initMap() {
   map = L.map('map', {
     preferCanvas: true,
     zoomControl: true,
-    minZoom: 2,
-    maxZoom: 12
+    minZoom: MIN_MAP_ZOOM,
+    maxZoom: MAX_MAP_ZOOM
   }).setView([25.0, -40.0], 4);
 
   map.createPane('routePane');
@@ -1578,7 +1582,7 @@ function initSearchEngine() {
       locationSearch.value = name;
       if (searchClearBtn) searchClearBtn.style.display = 'block';
       if (searchDropdown) searchDropdown.style.display = 'none';
-      flyToLocation(lat, lon, 7, name);
+      flyToLocation(lat, lon, SEARCH_FLY_ZOOM, name);
     });
   });
 }
@@ -1693,7 +1697,7 @@ function renderSearchSuggestions(suggestions) {
       locationSearch.value = item.name;
       if (searchClearBtn) searchClearBtn.style.display = 'block';
       searchDropdown.style.display = 'none';
-      flyToLocation(item.lat, item.lon, 7, item.name);
+      flyToLocation(item.lat, item.lon, SEARCH_FLY_ZOOM, item.name);
     });
   });
 }
@@ -1749,7 +1753,7 @@ async function executeImmediateSearch(query) {
 
   const coords = parseCoordinates(query);
   if (coords) {
-    flyToLocation(coords.lat, coords.lon, 7, `Location (${coords.lat.toFixed(2)}°, ${coords.lon.toFixed(2)}°)`);
+    flyToLocation(coords.lat, coords.lon, SEARCH_FLY_ZOOM, `Location (${coords.lat.toFixed(2)}°, ${coords.lon.toFixed(2)}°)`);
     return;
   }
 
@@ -1760,7 +1764,7 @@ async function executeImmediateSearch(query) {
       const data = await res.json();
       if (data && data.results && data.results.length > 0) {
         const r = data.results[0];
-        flyToLocation(r.latitude, r.longitude, 7, r.name);
+        flyToLocation(r.latitude, r.longitude, SEARCH_FLY_ZOOM, r.name);
         return;
       }
     }
@@ -1783,9 +1787,10 @@ function parseCoordinates(str) {
   return null;
 }
 
-async function flyToLocation(lat, lon, zoom = 7, title = '') {
+async function flyToLocation(lat, lon, zoom = SEARCH_FLY_ZOOM, title = '') {
   const reqId = ++inspectRequestSeq;
-  map.flyTo([lat, lon], zoom, { duration: 1.4, easeLinearity: 0.25 });
+  const targetZoom = Math.min(Math.max(zoom, MIN_MAP_ZOOM), MAX_MAP_ZOOM);
+  map.flyTo([lat, lon], targetZoom, { duration: 1.4, easeLinearity: 0.25 });
 
   if (searchTargetMarker) {
     map.removeLayer(searchTargetMarker);
@@ -2024,7 +2029,7 @@ function initEventListeners() {
           pos => {
             locateMeBtn.innerHTML = '<i class="fa-solid fa-crosshairs"></i>';
             const { latitude, longitude } = pos.coords;
-            flyToLocation(latitude, longitude, 8, 'My Live GPS Location');
+            flyToLocation(latitude, longitude, MAX_MAP_ZOOM, 'My Live GPS Location');
           },
           err => {
             locateMeBtn.innerHTML = '<i class="fa-solid fa-crosshairs"></i>';

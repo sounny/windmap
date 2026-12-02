@@ -8,7 +8,7 @@ Wind Map visualizes a 7-day global surface (10 m) wind forecast alongside live p
 
 ## Features
 
-- **Global Wind Field (Arrows & Particles)**: High-DPI HTML5 Canvas arrow vector field and 60 FPS animated fluid particle streamlines built over a regular 2.5-degree global grid (`-75°` to `77.5°` latitude, full `-180°` to `180°` wrap), using WMO/NOAA marine velocity color tiers.
+- **Global Wind Field (Arrows & Particles)**: High-DPI HTML5 Canvas arrow vector field and 60 FPS animated fluid particle streamlines built over a regular 2.5-degree global grid (`-75°` to `77.5°` latitude, full `-180°` to `180°` wrap), capped at global/synoptic zoom levels (`2` to `6`) to match the dataset's scale, using WMO/NOAA marine velocity color tiers.
 - **7-Day Timeline Scrubber**: Navigate daily maximum NOAA GFS (`gfs_seamless`) forecasts with auto-play (`1x`, `2x`, `4x`) and keyboard/step controls, automatically aligned to today's UTC date on load.
 - **Great-Circle Route Planner**: Click the map to drop waypoints, compute geodesic leg and cumulative distances in nautical miles (`NM`), hover anywhere along the route line for interpolated wind, point of sail, and headwind/tailwind components, and export routes as **GPX** or **GeoJSON**.
 - **Live Point Telemetry & Geocoding**: Point clicks and location searches query live 10 m wind speed, gusts, direction, MSL pressure, and temperature from Open-Meteo, falling back seamlessly to bilinear interpolation on the NOAA GFS grid.
